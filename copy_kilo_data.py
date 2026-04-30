@@ -196,8 +196,8 @@ def copy_session(
                 logger.error(f"           [ERR]  Failed to copy {f_cfg['dst']}: {e}")
                 errors += 1
 
-    # Scan mode
-    if scan and (copied == 0 or skipped > 0) and src_dir.exists():
+    # Scan mode - only if there are actual missing files or errors
+    if scan and (skipped > 0 or errors > 0) and src_dir.exists():
         actual = sorted(src_dir.iterdir())
         logger.info(f"           [SCAN] Contents of {src_dir.name}/:")
         for f in actual:
