@@ -251,16 +251,22 @@ def main() -> None:
     logger.info(f"  Sessions    : {len(sessions)}")
     logger.info("-" * 60)
 
-    n_ok = n_skip = 0
+    n_ok = 0
+    skipped_sessions = []
     for session_id in sessions:
         if copy_session(session_id, config, logger, dry_run=args.dry_run, scan=args.scan):
             n_ok += 1
         else:
-            n_skip += 1
+            skipped_sessions.append(session_id)
 
     logger.info("-" * 60)
     verb = "would be processed" if args.dry_run else "processed"
-    logger.info(f"Done. {n_ok} sessions {verb}, {n_skip} skipped.")
+    logger.info(f"Done. {n_ok} sessions {verb}, {len(skipped_sessions)} skipped.")
+    
+    if skipped_sessions:
+        logger.warning("\nSESSIONS TO FIX (Source folder not found):")
+        for sid in skipped_sessions:
+            logger.warning(f"  - {sid}")
 
 
 if __name__ == "__main__":
