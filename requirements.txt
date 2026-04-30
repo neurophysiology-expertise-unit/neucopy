@@ -1,0 +1,13 @@
+# requirements.txt
+# This script uses only the Python standard library — no pip packages needed.
+# Minimum Python version: 3.7
+#
+# Setup with conda (recommended):
+#   conda env create -f environment.yml
+#   conda activate neucopy
+#
+# To update the environment later:
+#   conda env update -f environment.yml --prune
+#
+# Deactivate:
+#   conda deactivate

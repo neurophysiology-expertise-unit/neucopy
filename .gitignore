@@ -1,0 +1,7 @@
+# Ignore logs and local data
+logs/
+exp_info.csv
+sessions.csv
+.venv/
+__pycache__/
+*.log
