@@ -1,15 +1,17 @@
 {
-    "src_base_dir": "/mnt/sysfs01/haesler/haeslerlabwip2024/preprocessed_data/ephys_sorted",
-    "dst_base_dir": "/mnt/sysfs01/users/cagatay/260422_track/KILO_data",
-
+    "src_dirs": {
+        "KILO_data": "/mnt/sysfs01/preprocessed_data/ephys_sorted",
+        "events_data": "/mnt/sysfs01/preprocessed_data/events_extracted",
+        "raw_sniff_data": "/mnt/sysfs01/raw_data/FLIR",
+        "sniff_data": "/mnt/sysfs01/preprocessed_data/FLIR_sorted",
+        "tdms_data": "/mnt/sysfs01/raw_data/TDMS",
+        "stimlog_data": "/mnt/sysfs01/users/cagatay/aon_pir_rev/aon_pir_KILO2/stimlog_data"
+    },
+    "dst_base_dir": "/mnt/sysfs01/users/cagatay/260422_track",
     "src_path_template": "catgt_{session_id}_g0/{session_id}_g0_imec0/imec0_ks25",
-
     "overwrite_policy": "skip_if_identical",
-
     "integrity_check": true,
-
     "log_dir": "logs",
-
     "files_to_copy": [
         {
             "src": "amplitudes.npy",
@@ -20,7 +22,7 @@
             "dst": "channel_positions.npy"
         },
         {
-            "src": "cluster_*.tsv",
+            "src": "cluster_group.tsv",
             "dst": "cluster_group.tsv"
         },
         {
@@ -34,6 +36,38 @@
         {
             "src": "spike_clusters.npy",
             "dst": "spike_clusters.npy"
+        },
+        {
+            "src": "params.py",
+            "dst": "params.py"
+        },
+        {
+            "src": "*.ap.meta",
+            "dst": "*.ap.meta"
+        },
+        {
+            "src": "channel_map.npy",
+            "dst": "channel_map.npy"
+        },
+        {
+            "src": "spike_templates.npy",
+            "dst": "spike_templates.npy"
+        },
+        {
+            "src": "pc_feature_ind.npy",
+            "dst": "pc_feature_ind.npy"
+        },
+        {
+            "src": "pc_features.npy",
+            "dst": "pc_features.npy"
+        },
+        {
+            "src": "mean_waveforms.npy",
+            "dst": "mean_waveforms.npy"
+        },
+        {
+            "src": "metrics.csv",
+            "dst": "metrics.csv"
         }
     ]
 }

@@ -103,11 +103,24 @@ def resolve_source_file(src_dir: Path, src_pattern: str, logger: logging.Logger)
     # If it's a direct path without wildcards, check existence first
     if "*" not in src_pattern and "?" not in src_pattern:
         path = src_dir / src_pattern
-        return path if path.exists() else None
+        if path.exists():
+            return path
+        # Try checking parent directories
+        for p in [src_dir.parent, src_dir.parent.parent]:
+            path = p / src_pattern
+            if path.exists():
+                return path
+        return None
 
     # Use glob for wildcard matching
     try:
         matches = list(src_dir.glob(src_pattern))
+        if not matches:
+            # Try parent directories for wildcard matching
+            for p in [src_dir.parent, src_dir.parent.parent]:
+                matches = list(p.glob(src_pattern))
+                if matches:
+                    break
         if not matches:
             return None
         
@@ -136,6 +149,19 @@ def copy_session(
     dst_dir = dst_base / session_id
 
     if not src_dir.exists():
+        session_root = src_base / session_id
+        if session_root.exists():
+            # Search dynamically for kilosort folders under the session directory
+            subdirs = list(session_root.glob("**/imec0_ks2_auto"))
+            if not subdirs:
+                subdirs = list(session_root.glob("**/imec0_ks2"))
+            if not subdirs:
+                subdirs = list(session_root.glob("**/*ks2*"))
+            if subdirs:
+                src_dir = subdirs[0]
+                logger.info(f"           [AUTO] Found Kilosort folder dynamically at: {src_dir}")
+
+    if not src_dir.exists():
         return False
 
     logger.info(f"Processing session: {session_id}")
@@ -150,7 +176,10 @@ def copy_session(
         dst_name = f_cfg["dst"]
         
         src_file = resolve_source_file(src_dir, src_pattern, logger)
-        dst_file = dst_dir / dst_name
+        if src_file and "*" in dst_name:
+            dst_file = dst_dir / src_file.name
+        else:
+            dst_file = dst_dir / dst_name
 
         if not src_file:
             logger.error(f"           [MISS] No file found matching: {src_pattern}")
