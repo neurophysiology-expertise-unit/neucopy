@@ -1,0 +1,66 @@
+{
+    "src_base_dir": "/mnt/sysfs01/preprocessed_data/ephys_sorted",
+    "dst_base_dir": "/mnt/sysfs01/users/cagatay/260422_track/KILO_data",
+    "src_path_template": "catgt_{session_id}_g0/{session_id}_g0_imec0/imec0_ks25",
+    "overwrite_policy": "skip_if_identical",
+    "integrity_check": true,
+    "log_dir": "logs",
+    "files_to_copy": [
+        {
+            "src": "amplitudes.npy",
+            "dst": "amplitudes.npy"
+        },
+        {
+            "src": "channel_positions.npy",
+            "dst": "channel_positions.npy"
+        },
+        {
+            "src": "cluster_group.tsv",
+            "dst": "cluster_group.tsv"
+        },
+        {
+            "src": "spike_times.npy",
+            "dst": "spike_times.npy"
+        },
+        {
+            "src": "templates.npy",
+            "dst": "templates.npy"
+        },
+        {
+            "src": "spike_clusters.npy",
+            "dst": "spike_clusters.npy"
+        },
+        {
+            "src": "params.py",
+            "dst": "params.py"
+        },
+        {
+            "src": "*.ap.meta",
+            "dst": "*.ap.meta"
+        },
+        {
+            "src": "channel_map.npy",
+            "dst": "channel_map.npy"
+        },
+        {
+            "src": "spike_templates.npy",
+            "dst": "spike_templates.npy"
+        },
+        {
+            "src": "pc_feature_ind.npy",
+            "dst": "pc_feature_ind.npy"
+        },
+        {
+            "src": "pc_features.npy",
+            "dst": "pc_features.npy"
+        },
+        {
+            "src": "mean_waveforms.npy",
+            "dst": "mean_waveforms.npy"
+        },
+        {
+            "src": "metrics.csv",
+            "dst": "metrics.csv"
+        }
+    ]
+}

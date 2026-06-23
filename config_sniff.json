@@ -1,0 +1,18 @@
+{
+    "src_base_dir": "/mnt/sysfs01/preprocessed_data/FLIR_sorted",
+    "dst_base_dir": "/mnt/sysfs01/users/cagatay/260422_track/sniff_data",
+    "src_path_template": "{session_id}",
+    "overwrite_policy": "skip_if_identical",
+    "integrity_check": true,
+    "log_dir": "logs",
+    "files_to_copy": [
+        {
+            "src": "*sniff.mat",
+            "dst": "sniff.mat"
+        },
+        {
+            "src": "*sniffdata.mat",
+            "dst": "sniffdata.mat"
+        }
+    ]
+}

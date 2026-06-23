@@ -1,0 +1,26 @@
+{
+    "src_base_dir": "/mnt/sysfs01/preprocessed_data/events_extracted",
+    "dst_base_dir": "/mnt/sysfs01/users/cagatay/260422_track/events_data",
+    "src_path_template": "{session_id}",
+    "overwrite_policy": "skip_if_identical",
+    "integrity_check": true,
+    "log_dir": "logs",
+    "files_to_copy": [
+        {
+            "src": "*triggers.mat",
+            "dst": "triggers.mat"
+        },
+        {
+            "src": "fast_opto_events.mat",
+            "dst": "fast_opto_events.mat"
+        },
+        {
+            "src": "*.nev",
+            "dst": "*.nev"
+        },
+        {
+            "src": "*events.mat",
+            "dst": "events.mat"
+        }
+    ]
+}

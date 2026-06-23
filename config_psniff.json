@@ -1,0 +1,18 @@
+{
+    "src_base_dir": "/mnt/sysfs01/raw_data/FLIR",
+    "dst_base_dir": "/mnt/sysfs01/users/cagatay/260422_track/raw_sniff_data",
+    "src_path_template": "{session_id}",
+    "overwrite_policy": "skip_if_identical",
+    "integrity_check": true,
+    "log_dir": "logs",
+    "files_to_copy": [
+        {
+            "src": "*.seq",
+            "dst": "*.seq"
+        },
+        {
+            "src": "*.ufmf",
+            "dst": "*.ufmf"
+        }
+    ]
+}
