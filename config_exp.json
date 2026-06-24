@@ -2,7 +2,7 @@
     "src_base_dir": "/mnt/sysfs01/raw_data/experiment_file",
     "dst_base_dir": "/mnt/sysfs01/users/cagatay/260422_track/stimlog_data",
     "src_path_template": "{session_id}",
-    "overwrite_policy": "skip_if_identical",
+    "overwrite_policy": "never",
     "integrity_check": true,
     "log_dir": "logs",
     "files_to_copy": [

@@ -2,7 +2,7 @@
     "src_base_dir": "/mnt/sysfs01/preprocessed_data/ephys_sorted",
     "dst_base_dir": "/mnt/sysfs01/users/cagatay/260422_track/KILO_data",
     "src_path_template": "catgt_{session_id}_g0/{session_id}_g0_imec0/imec0_ks25",
-    "overwrite_policy": "skip_if_identical",
+    "overwrite_policy": "never",
     "integrity_check": true,
     "log_dir": "logs",
     "files_to_copy": [
