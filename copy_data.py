@@ -20,6 +20,27 @@ import time
 from pathlib import Path
 from typing import List, Dict, Optional, Any
 
+# --- provenance manifest: one CSV per run (paired with the log file), recording
+#     where each session's files came from. Written on dry-run too, so a dry-run
+#     produces a source->dest MAP of what would be copied, without copying. ---
+MANIFEST_COLS = ["mode", "session_id", "source_path", "dst_path", "dst_base_dir",
+                 "n_copied", "n_skipped", "n_errors", "files"]
+
+
+def append_manifest(manifest_path: Optional[Path], row: dict) -> None:
+    """Append one session record to this run's provenance CSV."""
+    if manifest_path is None:
+        return
+    try:
+        new = not manifest_path.exists()
+        with open(manifest_path, "a", newline="") as f:
+            w = csv.DictWriter(f, fieldnames=MANIFEST_COLS)
+            if new:
+                w.writeheader()
+            w.writerow({k: row.get(k, "") for k in MANIFEST_COLS})
+    except Exception as e:  # never let provenance logging break a copy run
+        logging.getLogger("neucopy").warning(f"  [MANIFEST] could not write provenance row: {e}")
+
 
 def get_md5(file_path: Path) -> str:
     """Calculate MD5 hash of a file."""
@@ -30,7 +51,7 @@ def get_md5(file_path: Path) -> str:
     return hash_md5.hexdigest()
 
 
-def setup_logging(log_dir: Path, config_name: str) -> logging.Logger:
+def setup_logging(log_dir: Path, config_name: str):
     """Setup logging to console and file."""
     log_dir.mkdir(parents=True, exist_ok=True)
     timestamp = time.strftime("%Y%m%d_%H%M%S")
@@ -54,7 +75,7 @@ def setup_logging(log_dir: Path, config_name: str) -> logging.Logger:
     logger.addHandler(ch)
 
     logger.info(f"Logging to: {log_file}")
-    return logger
+    return logger, log_file
 
 
 def load_config(config_path: Path) -> dict:
@@ -125,6 +146,7 @@ def copy_session(
     logger: logging.Logger,
     dry_run: bool = False,
     scan: bool = False,
+    manifest_path: Optional[Path] = None,
 ) -> bool:
     src_base = Path(config["src_base_dir"])
     dst_base = Path(config["dst_base_dir"])
@@ -169,6 +191,12 @@ def copy_session(
 
     if not src_dir.exists():
         logger.warning(f"  [MISSING] Source folder not found for session {session_id}: {src_dir}")
+        append_manifest(manifest_path, {
+            "mode": "missing", "session_id": session_id,
+            "source_path": str(src_dir), "dst_path": str(dst_dir),
+            "dst_base_dir": str(dst_base), "n_copied": 0, "n_skipped": 0,
+            "n_errors": 0, "files": "",
+        })
         return False
 
     logger.info(f"Processing session: {session_id}")
@@ -176,6 +204,7 @@ def copy_session(
         dst_dir.mkdir(parents=True, exist_ok=True)
 
     copied, skipped, errors = 0, 0, 0
+    copied_files: List[str] = []
     files_cfg = config.get("files_to_copy", [])
     
     for f_cfg in files_cfg:
@@ -242,6 +271,7 @@ def copy_session(
                     else:
                         logger.info(f"           [DRY-COPY] {dst_file.name}")
                     copied += 1
+                    copied_files.append(dst_file.name)
                 except Exception as e:
                     logger.error(f"           [ERR]  Failed to copy {dst_file.name}: {e}")
                     errors += 1
@@ -257,6 +287,20 @@ def copy_session(
         f"  {tag}  {session_id} — "
         f"{copied} copied, {skipped} patterns skipped/missing, {errors} errors"
     )
+
+    # record provenance (source -> dest) so it is readable later without log-parsing.
+    # On dry-run, `copied`/`copied_files` are what WOULD be copied -> a pure map.
+    append_manifest(manifest_path, {
+        "mode": "dry-run" if dry_run else "copy",
+        "session_id": session_id,
+        "source_path": str(src_dir),
+        "dst_path": str(dst_dir),
+        "dst_base_dir": str(dst_base),
+        "n_copied": copied,
+        "n_skipped": skipped,
+        "n_errors": errors,
+        "files": ";".join(copied_files),
+    })
     return True
 
 
@@ -292,7 +336,10 @@ def main() -> None:
     if not log_dir.is_absolute():
         log_dir = config_path.parent / log_dir
     config_name = config_path.stem
-    logger = setup_logging(log_dir, config_name)
+    logger, log_file = setup_logging(log_dir, config_name)
+    # one manifest CSV per run, paired with this run's log file
+    manifest_path = log_file.with_name("manifest_" + log_file.stem[len("copy_"):] + ".csv")
+    logger.info(f"Manifest    : {manifest_path}")
 
     logger.info(f"Python {sys.version.split()[0]} — "
                 f"{'DRY RUN — ' if args.dry_run else ''}File Copy Utility (neucopy)")
@@ -305,7 +352,7 @@ def main() -> None:
     n_ok = 0
     skipped_sessions = []
     for session_id in sessions:
-        if copy_session(session_id, config, logger, dry_run=args.dry_run, scan=args.scan):
+        if copy_session(session_id, config, logger, dry_run=args.dry_run, scan=args.scan, manifest_path=manifest_path):
             n_ok += 1
         else:
             skipped_sessions.append(session_id)
