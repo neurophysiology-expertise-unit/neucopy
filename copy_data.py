@@ -216,8 +216,14 @@ def copy_session(
                     except Exception as e:
                         logger.error(f"           [ERR]  Failed to compare MD5 for {dst_file.name}: {e}")
                 elif policy == "never":
-                    logger.info(f"           [SKIP] {dst_file.name} - already exists")
-                    do_copy = False
+                    try:
+                        if dst_file.stat().st_size == src_file.stat().st_size:
+                            logger.info(f"           [SKIP] {dst_file.name} - already exists and size matches")
+                            do_copy = False
+                        else:
+                            logger.info(f"           [SIZE-DIFF] {dst_file.name} - size mismatch ({dst_file.stat().st_size} vs {src_file.stat().st_size}), will overwrite")
+                    except Exception as e:
+                        logger.error(f"           [ERR]  Failed to compare size for {dst_file.name}: {e}")
 
             if do_copy:
                 try:

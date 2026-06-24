@@ -9,10 +9,6 @@
         {
             "src": "*.seq",
             "dst": "*.seq"
-        },
-        {
-            "src": "*.ufmf",
-            "dst": "*.ufmf"
         }
     ]
 }
