@@ -3,7 +3,7 @@
     "dst_base_dir": "/mnt/sysfs01/users/cagatay/260422_track/raw_sniff_data",
     "src_path_template": "{session_id}",
     "overwrite_policy": "never",
-    "integrity_check": true,
+    "integrity_check": false,
     "log_dir": "logs",
     "files_to_copy": [
         {
